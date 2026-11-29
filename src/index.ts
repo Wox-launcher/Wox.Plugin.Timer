@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto"
+import { playCompletionSound } from "./sound"
 import { Context, Plugin, PluginWindow, PublicAPI, Query, QueryResponse, Result, WoxViewNode, WoxViewTree } from "@wox-launcher/wox-plugin"
 
 type Timer = { id: string; durationLabel: string; note: string; durationMs: number; deadlineUnixMs: number; remainingMs: number; paused: boolean }
 let api: PublicAPI
+let pluginDirectory: string
 let timers = new Map<string, Timer>()
 let windows = new Map<string, { window: PluginWindow; sequence: number; hovered: boolean }>()
 let tracked = new Set<string>()
@@ -141,8 +143,11 @@ async function start(ctx: Context, durationMs: number, label: string, note: stri
   const t: Timer = { id: randomUUID(), durationLabel: label, note, durationMs, deadlineUnixMs: Date.now() + durationMs, remainingMs: durationMs, paused: false }
   timers.set(t.id, t)
   await save(ctx)
-  await api.ShowToastMsg(ctx, { Message: `${await translation(ctx, "started")} ${note || label}` })
-  if (pinned) await pin(ctx, t)
+  if (pinned) {
+    await pin(ctx, t)
+  } else {
+    await api.ShowToastMsg(ctx, { Message: `${await translation(ctx, "started")} ${note || label}` })
+  }
   return t
 }
 async function startResult(ctx: Context, durationMs: number, label: string, note: string): Promise<Result> {
@@ -256,6 +261,9 @@ async function tick(ctx: Context): Promise<void> {
       timers.delete(t.id)
       await closeWindow(ctx, t.id)
       await save(ctx)
+      void api.GetSetting(ctx, "completionSound")
+        .then(selection => playCompletionSound(pluginDirectory, selection))
+        .catch(error => api.Log(ctx, "Error", `Timer sound: ${String(error)}`))
       await api.ShowToastMsg(ctx, { Message: `${await translation(ctx, "finished")} ${t.note || t.durationLabel}` })
       if (tracked.delete(t.id)) await api.RefreshQuery(ctx, { PreserveSelectedIndex: true })
     } else {
@@ -267,6 +275,12 @@ async function tick(ctx: Context): Promise<void> {
 export const plugin: Plugin = {
   init: async (ctx, params) => {
     api = params.API
+    pluginDirectory = params.PluginDirectory
+    await api.OnSettingChanged(ctx, (c, key, value) => {
+      if (key === "completionSound") {
+        void playCompletionSound(pluginDirectory, value).catch(error => api.Log(c, "Error", `Timer sound preview: ${String(error)}`))
+      }
+    })
     timers = new Map()
     windows = new Map()
     tracked = new Set()

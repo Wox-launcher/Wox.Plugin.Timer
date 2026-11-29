@@ -6,7 +6,7 @@
   "Name": "i18n:plugin_timer_plugin_name",
   "Description": "i18n:plugin_timer_plugin_description",
   "Author": "Wox Launcher",
-  "Version": "1.2.0",
+  "Version": "1.3.0",
   "MinWoxVersion": "2.5.0",
   "Runtime": "nodejs",
   "Website": "https://github.com/Wox-launcher/Wox.Plugin.Timer",
@@ -22,6 +22,35 @@
       "Name": "mru",
       "Params": {
         "HashBy": "identityKey"
+      }
+    }
+  ],
+  "SettingDefinitions": [
+    {
+      "Type": "select",
+      "Value": {
+        "Key": "completionSound",
+        "Label": "i18n:plugin_timer_completion_sound",
+        "DefaultValue": "off",
+        "Options": [
+          {
+            "Label": "i18n:plugin_timer_sound_off",
+            "Value": "off"
+          },
+          {
+            "Label": "i18n:plugin_timer_sound_chime",
+            "Value": "chime"
+          },
+          {
+            "Label": "i18n:plugin_timer_sound_double_tap",
+            "Value": "double-tap"
+          },
+          {
+            "Label": "i18n:plugin_timer_sound_rising",
+            "Value": "rising"
+          }
+        ],
+        "Tooltip": "i18n:plugin_timer_sound_preview_hint"
       }
     }
   ],
@@ -46,7 +75,13 @@
       "plugin_timer_status_paused": "Paused",
       "plugin_timer_status_pinned": "On desktop",
       "plugin_timer_started": "Timer started:",
-      "plugin_timer_finished": "Timer finished:"
+      "plugin_timer_finished": "Timer finished:",
+      "plugin_timer_completion_sound": "Completion sound",
+      "plugin_timer_sound_chime": "Chime",
+      "plugin_timer_sound_double_tap": "Double tap",
+      "plugin_timer_sound_rising": "Rising notes",
+      "plugin_timer_sound_off": "None",
+      "plugin_timer_sound_preview_hint": "Select a sound to hear a preview."
     },
     "zh_CN": {
       "plugin_timer_plugin_name": "计时器",
@@ -68,7 +103,13 @@
       "plugin_timer_status_paused": "已暂停",
       "plugin_timer_status_pinned": "显示在桌面",
       "plugin_timer_started": "计时器已开始：",
-      "plugin_timer_finished": "计时器结束："
+      "plugin_timer_finished": "计时器结束：",
+      "plugin_timer_completion_sound": "到期提示音",
+      "plugin_timer_sound_chime": "清脆铃声",
+      "plugin_timer_sound_double_tap": "双击音",
+      "plugin_timer_sound_rising": "上行三音",
+      "plugin_timer_sound_off": "无",
+      "plugin_timer_sound_preview_hint": "选择提示音即可试听。"
     },
     "ru_RU": {
       "plugin_timer_plugin_name": "Таймер",
@@ -90,7 +131,13 @@
       "plugin_timer_status_paused": "Пауза",
       "plugin_timer_status_pinned": "На рабочем столе",
       "plugin_timer_started": "Таймер запущен:",
-      "plugin_timer_finished": "Таймер завершён:"
+      "plugin_timer_finished": "Таймер завершён:",
+      "plugin_timer_completion_sound": "Звук по окончании",
+      "plugin_timer_sound_chime": "Колокольчик",
+      "plugin_timer_sound_double_tap": "Двойной стук",
+      "plugin_timer_sound_rising": "Восходящие ноты",
+      "plugin_timer_sound_off": "Без звука",
+      "plugin_timer_sound_preview_hint": "Выберите звук, чтобы прослушать его."
     },
     "pt_BR": {
       "plugin_timer_plugin_name": "Temporizador",
@@ -112,7 +159,13 @@
       "plugin_timer_status_paused": "Pausado",
       "plugin_timer_status_pinned": "Na área de trabalho",
       "plugin_timer_started": "Temporizador iniciado:",
-      "plugin_timer_finished": "Temporizador finalizado:"
+      "plugin_timer_finished": "Temporizador finalizado:",
+      "plugin_timer_completion_sound": "Som ao terminar",
+      "plugin_timer_sound_chime": "Sino",
+      "plugin_timer_sound_double_tap": "Toque duplo",
+      "plugin_timer_sound_rising": "Notas ascendentes",
+      "plugin_timer_sound_off": "Nenhum",
+      "plugin_timer_sound_preview_hint": "Selecione um som para ouvi-lo."
     },
     "ko_KR": {
       "plugin_timer_plugin_name": "타이머",
@@ -134,7 +187,13 @@
       "plugin_timer_status_paused": "일시 정지됨",
       "plugin_timer_status_pinned": "바탕 화면 표시 중",
       "plugin_timer_started": "타이머 시작됨:",
-      "plugin_timer_finished": "타이머 종료됨:"
+      "plugin_timer_finished": "타이머 종료됨:",
+      "plugin_timer_completion_sound": "종료 알림음",
+      "plugin_timer_sound_chime": "종소리",
+      "plugin_timer_sound_double_tap": "두 번 두드리는 소리",
+      "plugin_timer_sound_rising": "올라가는 세 음",
+      "plugin_timer_sound_off": "없음",
+      "plugin_timer_sound_preview_hint": "알림음을 선택하면 미리 들을 수 있습니다."
     },
     "ja_JP": {
       "plugin_timer_plugin_name": "タイマー",
@@ -156,7 +215,13 @@
       "plugin_timer_status_paused": "一時停止",
       "plugin_timer_status_pinned": "デスクトップに表示中",
       "plugin_timer_started": "タイマーを開始しました :",
-      "plugin_timer_finished": "タイマーが終了しました :"
+      "plugin_timer_finished": "タイマーが終了しました :",
+      "plugin_timer_completion_sound": "終了時の通知音",
+      "plugin_timer_sound_chime": "ベル",
+      "plugin_timer_sound_double_tap": "ダブルタップ",
+      "plugin_timer_sound_rising": "上昇する3音",
+      "plugin_timer_sound_off": "なし",
+      "plugin_timer_sound_preview_hint": "通知音を選ぶと試聴できます。"
     }
   }
 }
