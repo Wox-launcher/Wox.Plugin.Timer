@@ -6,11 +6,62 @@
   "Name": "i18n:plugin_timer_plugin_name",
   "Description": "i18n:plugin_timer_plugin_description",
   "Author": "Wox Launcher",
-  "Version": "1.3.0",
-  "MinWoxVersion": "2.5.0",
-  "Runtime": "nodejs",
+  "Version": "1.4.0",
+  "MinWoxVersion": "2.5.2",
+  "Lifecycle": {
+    "Mode": "on_demand"
+  },
+  "Permissions": {
+    "Capabilities": [
+      "window",
+      "alarm",
+      "audio"
+    ]
+  },
+  "PluginTools": [
+    {
+      "Name": "start_timer",
+      "Description": "Start a countdown timer in the background",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 315360000
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "duration_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": {
+          "timer_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timer_id"
+        ]
+      },
+      "Annotations": {
+        "ReadOnly": false,
+        "Destructive": false,
+        "Idempotent": false,
+        "RequiresUI": false
+      },
+      "Handler": "tool_start_timer"
+    }
+  ],
+  "Runtime": "WASM",
   "Website": "https://github.com/Wox-launcher/Wox.Plugin.Timer",
-  "Entry": "index.js",
+  "Entry": "wox_plugin_timer.wasm",
   "Icon": "relative:images/app.svg",
   "SupportedOS": [
     "windows",

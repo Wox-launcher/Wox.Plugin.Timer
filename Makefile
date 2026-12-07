@@ -1,91 +1,34 @@
-.PHONY: help init check-init check-dev-deps install reinstall clean lint format build test package dev
+.PHONY: help clean test build package
 
 PLUGIN_NAME := timer
-
+WASM_TARGET := wasm32-wasip1
+WASM_OUT := target/$(WASM_TARGET)/release/wox_plugin_timer.wasm
 DIST_DIR := dist
-SRC_DIR := src
-PYTHON ?= python3
-ESLINT := pnpm exec eslint
-PRETTIER := pnpm exec prettier
-JEST := pnpm exec jest
-NCC := pnpm exec ncc
-BABEL := pnpm exec babel
-NODEMON := pnpm exec nodemon
-POWERSHELL := powershell -NoProfile -ExecutionPolicy Bypass -Command
+CARGO := $(shell if [ -x "$$HOME/.cargo/bin/cargo" ]; then echo "$$HOME/.cargo/bin/cargo"; else echo cargo; fi)
 
 help:
 	@echo "Available commands:"
-	@echo "  make init     - Initialize template values interactively"
-	@echo "  make install  - Install project dependencies"
-	@echo "  make reinstall - Reinstall project dependencies from scratch"
-	@echo "  make clean    - Clean build directory"
-	@echo "  make build    - Build project"
-	@echo "  make test     - Run tests"
-	@echo "  make lint     - Run linter"
-	@echo "  make format   - Format code"
-	@echo "  make package  - Build and package plugin"
-
-init:
-	$(PYTHON) scripts/init-wox-project.py
-
-check-init:
-	@$(PYTHON) scripts/init-wox-project.py --check-initialized
-
-check-dev-deps:
-	@node -e 'const missing = []; for (const name of ["eslint", "prettier", "jest", "@vercel/ncc", "@babel/cli", "nodemon"]) { try { require.resolve(name); } catch { missing.push(name); } } if (missing.length) { console.error("Development dependencies are not installed. Run '\''make install'\'' first."); console.error("Missing packages: " + missing.join(", ")); process.exit(1); }'
-
-install: check-init
-	pnpm install
-
-reinstall: check-init
-ifeq ($(OS),Windows_NT)
-	$(POWERSHELL) "foreach ($$path in @('$(DIST_DIR)', 'node_modules')) { if (Test-Path $$path) { Remove-Item -Recurse -Force $$path } }"
-else
-	rm -rf $(DIST_DIR) ./node_modules
-endif
-	pnpm install
+	@echo "  make test    - Run Rust unit tests"
+	@echo "  make build   - Build wasm32-wasip1 release binary"
+	@echo "  make package - Build and package wox.plugin.$(PLUGIN_NAME).wox"
+	@echo "  make clean   - Remove build artifacts"
 
 clean:
-ifeq ($(OS),Windows_NT)
-	$(POWERSHELL) "if (Test-Path '$(DIST_DIR)') { Remove-Item -Recurse -Force '$(DIST_DIR)' }"
-else
+	rm -rf $(DIST_DIR) target wox.plugin.$(PLUGIN_NAME).wox
+
+test:
+	$(CARGO) test
+
+build:
+	$(CARGO) build --target $(WASM_TARGET) --release
 	rm -rf $(DIST_DIR)
-endif
+	mkdir -p $(DIST_DIR)/images $(DIST_DIR)/sounds
+	cp $(WASM_OUT) $(DIST_DIR)/wox_plugin_timer.wasm
+	cp plugin.json $(DIST_DIR)/plugin.json
+	cp images/* $(DIST_DIR)/images/
+	cp sounds/* $(DIST_DIR)/sounds/
 
-dev: check-init check-dev-deps
-	$(NODEMON) --watch $(SRC_DIR) --watch images --watch sounds --watch plugin.json --ext json,ts,js,mjs,png,wav --exec "$(MAKE) build"
-
-lint: check-init check-dev-deps
-	$(ESLINT) $(SRC_DIR)
-
-format: check-init check-dev-deps
-	$(PRETTIER) --write "$(SRC_DIR)/**/*" "**/*.json" README.md
-
-build: check-init check-dev-deps lint
-ifeq ($(OS),Windows_NT)
-	$(POWERSHELL) "if (Test-Path '$(DIST_DIR)') { Remove-Item -Recurse -Force '$(DIST_DIR)' }"
-else
-	rm -rf $(DIST_DIR)
-endif
-	$(NCC) build $(SRC_DIR)/index.ts -o $(DIST_DIR)
-	$(BABEL) $(DIST_DIR) --out-dir $(DIST_DIR)
-ifeq ($(OS),Windows_NT)
-	$(POWERSHELL) "Copy-Item 'images' -Destination '$(DIST_DIR)' -Recurse"
-	$(POWERSHELL) "Copy-Item 'sounds' -Destination '$(DIST_DIR)' -Recurse"
-	$(POWERSHELL) "Copy-Item 'plugin.json' -Destination '$(DIST_DIR)'"
-else
-	cp -r images sounds $(DIST_DIR)
-	cp plugin.json $(DIST_DIR)
-endif
-
-test: check-init check-dev-deps
-	$(JEST)
-
-package: check-init build
-ifeq ($(OS),Windows_NT)
-	$(POWERSHELL) "if (Test-Path 'wox.plugin.$(PLUGIN_NAME).zip') { Remove-Item -Force 'wox.plugin.$(PLUGIN_NAME).zip' }; if (Test-Path 'wox.plugin.$(PLUGIN_NAME).wox') { Remove-Item -Force 'wox.plugin.$(PLUGIN_NAME).wox' }; Compress-Archive -Path '$(DIST_DIR)\\*' -DestinationPath 'wox.plugin.$(PLUGIN_NAME).zip'; Move-Item 'wox.plugin.$(PLUGIN_NAME).zip' 'wox.plugin.$(PLUGIN_NAME).wox'"
-	$(POWERSHELL) "if (Test-Path '$(DIST_DIR)') { Remove-Item -Recurse -Force '$(DIST_DIR)' }"
-else
+package: build
+	rm -f wox.plugin.$(PLUGIN_NAME).wox
 	cd $(DIST_DIR) && zip -r ../wox.plugin.$(PLUGIN_NAME).wox .
 	rm -rf $(DIST_DIR)
-endif
