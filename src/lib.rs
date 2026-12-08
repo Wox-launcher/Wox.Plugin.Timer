@@ -8,10 +8,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use wox_plugin::types::{
     ClearAlarmOption, ContextData, CreateAlarmOption, CreateWindowOption, InitParams, LogLevel,
-    MRUData, PluginAlarm, Query, QueryResponse, QueryResult,
-    QueryResultTail, RefreshQueryParam, SetSettingOption, ShowToastMsgOption, UpdatableResult,
-    WindowCloseOption, WindowContent, WindowContentUpdateOption, WindowEventType, WindowOptions,
-    WindowShowOption, WoxImage,
+    PluginAlarm, Query, QueryResponse, QueryResult, QueryResultRestore, QueryResultTail,
+    RefreshQueryParam, RestoreQueryResultRequest, SetSettingOption, ShowToastMsgOption,
+    UpdatableResult, WindowCloseOption, WindowContent, WindowContentUpdateOption, WindowEventType,
+    WindowOptions, WindowShowOption, WoxImage,
 };
 use wox_plugin::{
     export_wox_plugin, Context, InvokePluginToolHandlerOption, InvokePluginToolHandlerResult,
@@ -501,10 +501,17 @@ fn build_timer_result(
         .with_prevent_hide(true)
         .with_context_data(context_data);
 
+    let restore_data = ContextData::from([("timerId".to_string(), timer.id.clone())]);
+
     let score = 1_000_000 - (rem / 1000);
     QueryResult::new(format_remaining(rem))
         .with_id(timer.id.clone())
         .with_identity_key(format!("timer:{}", timer.id))
+        .with_restore(
+            QueryResultRestore::new()
+                .with_data(restore_data)
+                .with_dynamic(true),
+        )
         .with_subtitle(subtitle)
         .with_icon(app_icon())
         .with_score(score)
@@ -557,11 +564,17 @@ fn build_start_result(
         note.to_string()
     };
 
+    let mut restore_data = ContextData::new();
+    restore_data.insert("durationMs".to_string(), duration_ms.to_string());
+    restore_data.insert("durationLabel".to_string(), label.to_string());
+    restore_data.insert("note".to_string(), note.to_string());
+
     QueryResult::new(title)
         .with_subtitle(subtitle)
         .with_icon(app_icon())
         .with_score(2_000_000)
         .with_identity_key(format!("timer:start:{duration_ms}:{note}"))
+        .with_restore(QueryResultRestore::new().with_data(restore_data))
         .with_actions(vec![start_pinned, start_bg])
 }
 
@@ -969,33 +982,6 @@ impl WoxPlugin for TimerPlugin {
             }
         }
 
-        let state_mru = self.state.clone();
-        api.on_mru_restore(ctx, move |c, a, mru: MRUData| {
-            if let Some(tid) = mru.context_data.get("timerId") {
-                if let Some(timer) = with_state(&state_mru, |s| {
-                    let t = s.timers.get(tid).cloned()?;
-                    s.tracked.insert(t.id.clone());
-                    Some(t)
-                }) {
-                    return Some(build_timer_result(c, a, &state_mru, &timer));
-                }
-            }
-            let duration_ms: i64 = mru
-                .context_data
-                .get("durationMs")
-                .and_then(|v| v.parse().ok())?;
-            if duration_ms <= 0 || duration_ms > MAX_DURATION_MS {
-                return None;
-            }
-            let label = mru
-                .context_data
-                .get("durationLabel")
-                .cloned()
-                .unwrap_or_default();
-            let note = mru.context_data.get("note").cloned().unwrap_or_default();
-            Some(build_start_result(c, a, &state_mru, duration_ms, &label, &note))
-        });
-
         let state_enter = self.state.clone();
         api.on_enter_plugin_query(ctx, move |c, a| {
             ensure_ui_tick_alarm(c, a, &state_enter);
@@ -1064,6 +1050,59 @@ impl WoxPlugin for TimerPlugin {
         }
 
         Ok(QueryResponse::from_results(results))
+    }
+
+    fn restore_query_result(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        request: RestoreQueryResultRequest,
+    ) -> PluginResult<Option<QueryResult>> {
+        if let Some(tid) = request
+            .data
+            .get("timerId")
+            .map(|s| s.as_str())
+            .filter(|s| !s.is_empty())
+            .or_else(|| {
+                request
+                    .identity_key
+                    .strip_prefix("timer:")
+                    .filter(|rest| !rest.starts_with("start:") && !rest.is_empty())
+            })
+        {
+            sweep_expired_timers(ctx, api, &self.state);
+            let maybe_timer = with_state(&self.state, |s| {
+                let t = s.timers.get(tid).cloned()?;
+                s.tracked.insert(t.id.clone());
+                Some(t)
+            });
+            return Ok(maybe_timer.map(|timer| build_timer_result(ctx, api, &self.state, &timer)));
+        }
+
+        let Some(duration_ms) = request
+            .data
+            .get("durationMs")
+            .and_then(|v| v.parse::<i64>().ok())
+        else {
+            return Ok(None);
+        };
+        if duration_ms <= 0 || duration_ms > MAX_DURATION_MS {
+            return Ok(None);
+        }
+        let label = request
+            .data
+            .get("durationLabel")
+            .cloned()
+            .unwrap_or_default();
+        let note = request.data.get("note").cloned().unwrap_or_default();
+        Ok(Some(build_start_result(
+            ctx,
+            api,
+            &self.state,
+            duration_ms,
+            &label,
+            &note,
+        )))
     }
 
     fn on_alarm(&mut self, ctx: &Context, api: &WoxApi, alarm: PluginAlarm) -> PluginResult<()> {

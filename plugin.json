@@ -68,14 +68,6 @@
     "linux",
     "darwin"
   ],
-  "Features": [
-    {
-      "Name": "mru",
-      "Params": {
-        "HashBy": "identityKey"
-      }
-    }
-  ],
   "SettingDefinitions": [
     {
       "Type": "select",
