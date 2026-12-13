@@ -1,3 +1,4 @@
+mod widget;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::collections::hash_map::RandomState;
@@ -429,7 +430,7 @@ fn build_timer_result(
                 "action_pause"
             }),
             move |c, a, _| {
-                toggle_pause_timer(c, a, &state_pause, &tid_pause);
+                toggle_pause_timer(c, a, &state_pause, &tid_pause, None);
             },
         )
         .with_default(true)
@@ -701,10 +702,17 @@ fn toggle_pause_timer(
     api: &WoxApi,
     state: &Arc<Mutex<SharedState>>,
     timer_id: &str,
-) {
+    expected_paused: Option<bool>,
+) -> bool {
     let now = now_unix_ms();
     let updated = with_state(state, |s| {
         let t = s.timers.get_mut(timer_id)?;
+        // A cached widget action must still describe the current timer state.
+        if expected_paused
+            .is_some_and(|paused| paused != t.paused || (!paused && t.deadline_unix_ms <= now))
+        {
+            return None;
+        }
         if t.paused {
             t.deadline_unix_ms = now + t.remaining_ms;
             t.paused = false;
@@ -715,7 +723,7 @@ fn toggle_pause_timer(
         Some(t.clone())
     });
     let Some(timer) = updated else {
-        return;
+        return false;
     };
 
     save_timers(ctx, api, state);
@@ -726,6 +734,7 @@ fn toggle_pause_timer(
     }
     update_window(ctx, api, state, timer_id);
     update_row(ctx, api, state, timer_id, false);
+    true
 }
 
 fn delete_timer(ctx: &Context, api: &WoxApi, state: &Arc<Mutex<SharedState>>, timer_id: &str) {
@@ -924,6 +933,24 @@ fn sweep_expired_timers(ctx: &Context, api: &WoxApi, state: &Arc<Mutex<SharedSta
 }
 
 impl WoxPlugin for TimerPlugin {
+    fn get_widget_snapshots(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: wox_plugin::GetWidgetSnapshotsOption,
+    ) -> PluginResult<wox_plugin::GetWidgetSnapshotsResult> {
+        widget::snapshots(self, ctx, api, option)
+    }
+
+    fn run_widget_action(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: wox_plugin::RunWidgetActionOption,
+    ) -> PluginResult<wox_plugin::RunWidgetActionResult> {
+        widget::widget_action(self, ctx, api, option)
+    }
+
     fn init(&mut self, ctx: &Context, api: &WoxApi, params: InitParams) -> PluginResult<()> {
         with_state(&self.state, |s| {
             s.platform = params.platform;

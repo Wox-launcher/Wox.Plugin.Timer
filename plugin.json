@@ -6,7 +6,7 @@
   "Name": "i18n:plugin_timer_plugin_name",
   "Description": "i18n:plugin_timer_plugin_description",
   "Author": "Wox Launcher",
-  "Version": "1.4.0",
+  "Version": "1.5.0",
   "MinWoxVersion": "2.5.2",
   "Lifecycle": {
     "Mode": "on_demand"
@@ -97,8 +97,17 @@
       }
     }
   ],
+  "Widgets": [
+    {
+      "Id": "next-timer",
+      "Name": "i18n:widget_name",
+      "Template": "timer",
+      "RefreshIntervalSeconds": 15
+    }
+  ],
   "I18n": {
     "en_US": {
+      "widget_name": "Next timer",
       "plugin_timer_plugin_name": "Timer",
       "plugin_timer_plugin_description": "Create and manage countdown timers",
       "plugin_timer_no_timers": "No active timers",
@@ -127,6 +136,7 @@
       "plugin_timer_sound_preview_hint": "Select a sound to hear a preview."
     },
     "zh_CN": {
+      "widget_name": "下一个计时器",
       "plugin_timer_plugin_name": "计时器",
       "plugin_timer_plugin_description": "创建和管理倒计时",
       "plugin_timer_no_timers": "没有进行中的计时器",
@@ -155,6 +165,7 @@
       "plugin_timer_sound_preview_hint": "选择提示音即可试听。"
     },
     "ru_RU": {
+      "widget_name": "Ближайший таймер",
       "plugin_timer_plugin_name": "Таймер",
       "plugin_timer_plugin_description": "Создание и управление таймерами",
       "plugin_timer_no_timers": "Нет активных таймеров",
@@ -183,6 +194,7 @@
       "plugin_timer_sound_preview_hint": "Выберите звук, чтобы прослушать его."
     },
     "pt_BR": {
+      "widget_name": "Próximo temporizador",
       "plugin_timer_plugin_name": "Temporizador",
       "plugin_timer_plugin_description": "Criar e gerenciar temporizadores",
       "plugin_timer_no_timers": "Nenhum temporizador ativo",
@@ -211,6 +223,7 @@
       "plugin_timer_sound_preview_hint": "Selecione um som para ouvi-lo."
     },
     "ko_KR": {
+      "widget_name": "다음 타이머",
       "plugin_timer_plugin_name": "타이머",
       "plugin_timer_plugin_description": "카운트다운 타이머를 만들고 관리합니다",
       "plugin_timer_no_timers": "활성 타이머가 없습니다",
@@ -239,6 +252,7 @@
       "plugin_timer_sound_preview_hint": "알림음을 선택하면 미리 들을 수 있습니다."
     },
     "ja_JP": {
+      "widget_name": "次のタイマー",
       "plugin_timer_plugin_name": "タイマー",
       "plugin_timer_plugin_description": "カウントダウンタイマーを作成して管理",
       "plugin_timer_no_timers": "アクティブなタイマーがありません",

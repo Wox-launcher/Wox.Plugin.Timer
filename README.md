@@ -12,3 +12,8 @@ Completion notifications are silent by default. In the Timer plugin settings, ch
 
 `wpm install timer`
 
+## Homepage widget
+
+**Next timer** shows the next running countdown, or a paused timer when none are running. Use its action to pause or resume it. Find it in Wox Settings under **UI → Widgets → Manage widgets**.
+
+Building this version requires a sibling Wox checkout with the homepage widget SDK in `../Wox/wox.plugin.rust`.
