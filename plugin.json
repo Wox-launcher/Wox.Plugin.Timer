@@ -6,7 +6,7 @@
   "Name": "i18n:plugin_timer_plugin_name",
   "Description": "i18n:plugin_timer_plugin_description",
   "Author": "Wox Launcher",
-  "Version": "1.5.1",
+  "Version": "1.5.2",
   "MinWoxVersion": "2.5.2",
   "Lifecycle": {
     "Mode": "on_demand"
