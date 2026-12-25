@@ -1,3 +1,4 @@
+mod action_icons;
 mod widget;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -433,6 +434,11 @@ fn build_timer_result(
                 toggle_pause_timer(c, a, &state_pause, &tid_pause, None);
             },
         )
+        .with_icon(WoxImage::svg(if timer.paused {
+            action_icons::RESUME
+        } else {
+            action_icons::PAUSE
+        }))
         .with_default(true)
         .with_prevent_hide(true)
         .with_context_data(context_data.clone());
@@ -452,6 +458,11 @@ fn build_timer_result(
                 update_row(c, a, &state_pin, &tid_pin, false);
             },
         )
+        .with_icon(WoxImage::svg(if is_pinned {
+            action_icons::UNPIN
+        } else {
+            action_icons::PIN
+        }))
         .with_hotkey(primary_hotkey(state))
         .with_prevent_hide(true)
         .with_context_data(context_data.clone());
@@ -479,6 +490,7 @@ fn build_timer_result(
                 a.refresh_query(c, RefreshQueryParam::default().preserve_selected_index(true));
             }
         })
+        .with_icon(WoxImage::svg(action_icons::EDIT))
         .with_prevent_hide(true)
         .with_context_data(context_data.clone())
         .with_form(vec![json!({
@@ -499,6 +511,7 @@ fn build_timer_result(
         .action(ctx, i18n_key("action_delete"), move |c, a, _| {
             delete_timer(c, a, &state_delete, &tid_delete);
         })
+        .with_icon(WoxImage::svg(action_icons::DELETE))
         .with_prevent_hide(true)
         .with_context_data(context_data);
 
@@ -545,6 +558,7 @@ fn build_start_result(
         .action(ctx, i18n_key("action_start_pinned"), move |c, a, _| {
             start_timer(c, a, &state_pinned, duration_ms, &label_pinned, &note_pinned, true);
         })
+        .with_icon(WoxImage::svg(action_icons::PIN))
         .with_default(true)
         .with_context_data(context_data.clone());
 
@@ -555,6 +569,7 @@ fn build_start_result(
         .action(ctx, i18n_key("action_start_background"), move |c, a, _| {
             start_timer(c, a, &state_bg, duration_ms, &label_bg, &note_bg, false);
         })
+        .with_icon(WoxImage::svg(action_icons::START))
         .with_hotkey(primary_hotkey(state))
         .with_context_data(context_data);
 
